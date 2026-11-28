@@ -16,6 +16,9 @@ if (!["plan", "merge"].includes(gate) || !planFile) {
 }
 const run = (cmd, args) => spawnSync(cmd, args, { encoding: "utf8", maxBuffer: 16 * 1024 * 1024 });
 const parts = [`PLAN AND ACCEPTANCE CRITERIA (${planFile}):\n${readFileSync(planFile, "utf8")}`];
+// --files a,b: the files the plan relies on, so the reviewer reads the code itself (its sandbox may not open the repo)
+const fi = process.argv.indexOf("--files");
+for (const f of fi > 0 ? process.argv[fi + 1].split(",") : []) parts.push(`FILE ${f}:\n${readFileSync(f, "utf8")}`);
 if (gate === "merge") {
   const d = run("git", ["diff", `${base}...HEAD`]);
   // No evidence, no verdict: a failed or empty diff stops the review instead of reaching the reviewer
